@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+
+    <template id="filter_products_tags" name="Filter by Tags" active="True">
+        <div t-if="all_tags" class="accordion-item mb-1">
+            <h6 class="o_products_attributes_title d-none d-lg-block">
+                <b>Tags</b>
+            </h6>
+            <div class="flex-column mb-3">
+                <t t-foreach="tag_categories" t-as="category">
+                    <div
+                        t-if="any(tag.category_id == category for tag in all_tags)"
+                        class="mb-2"
+                    >
+                        <div class="fw-bold mb-1" t-field="category.name" />
+                        <t t-call="website_sale_tag_filter.filter_products_tags_list">
+                            <t
+                                t-set="tags_to_render"
+                                t-value="all_tags.filtered(lambda t: t.category_id == category)"
+                            />
+                        </t>
+                    </div>
+                </t>
+                <t
+                    t-set="uncategorized_tags"
+                    t-value="all_tags.filtered(lambda t: not t.category_id)"
+                />
+                <div t-if="uncategorized_tags" class="mb-2">
+                    <div t-if="tag_categories" class="fw-bold mb-1">Others</div>
+                    <t t-call="website_sale_tag_filter.filter_products_tags_list">
+                        <t t-set="tags_to_render" t-value="uncategorized_tags" />
+                    </t>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <template id="filter_products_tags_list">
+        <t t-foreach="tags_to_render" t-as="tag">
+            <div class="form-check mb-1">
+                <input
+                    type="checkbox"
+                    name="tags"
+                    class="form-check-input"
+                    t-attf-id="tag_#{tag.id}"
+                    t-att-value="tag.id"
+                    t-att-checked="'checked' if tag.id in tags else None"
+                />
+                <label
+                    class="form-check-label fw-normal"
+                    t-attf-for="tag_#{tag.id}"
+                    t-field="tag.name"
+                />
+            </div>
+        </t>
+    </template>
+
+    <template
+        id="products_attributes_tags"
+        inherit_id="website_sale.products_attributes"
+        name="Tag filter in attributes sidebar"
+    >
+        <xpath expr="//form[hasclass('js_attributes')]" position="attributes">
+            <attribute name="t-if">attributes or all_tags</attribute>
+        </xpath>
+        <xpath expr="//form[hasclass('js_attributes')]" position="inside">
+            <t
+                t-if="is_view_active('website_sale_tag_filter.filter_products_tags')"
+                t-call="website_sale_tag_filter.filter_products_tags"
+            />
+        </xpath>
+    </template>
+
+    <template
+        id="search_count_tags"
+        inherit_id="website.website_search_box_input"
+        name="Show count when tags are filtered"
+    >
+        <xpath expr="//span[@t-if='search']" position="attributes">
+            <attribute name="t-if">search or tags</attribute>
+        </xpath>
+    </template>
+
+    <template
+        id="offcanvas_tags"
+        inherit_id="website_sale.o_wsale_offcanvas"
+        name="Tag filter in offcanvas sidebar"
+    >
+        <xpath expr="//div[@id='o_wsale_offcanvas_content']/form" position="inside">
+            <t
+                t-if="is_view_active('website_sale_tag_filter.filter_products_tags')
+                      and all_tags"
+            >
+                <div class="accordion-item order-3">
+                    <h2
+                        class="accordion-header mb-0"
+                        id="o_wsale_offcanvas_tags_header"
+                    >
+                        <button
+                            class="o_wsale_offcanvas_title accordion-button border-top rounded-0 collapsed"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#o_wsale_offcanvas_tags"
+                            aria-expanded="false"
+                            aria-controls="o_wsale_offcanvas_tags"
+                        >
+                            <b>Tags</b>
+                        </button>
+                    </h2>
+                    <div
+                        id="o_wsale_offcanvas_tags"
+                        class="accordion-collapse collapse"
+                        aria-labelledby="o_wsale_offcanvas_tags_header"
+                    >
+                        <div class="accordion-body pt-0">
+                            <div class="list-group list-group-flush">
+                                <t t-foreach="tag_categories" t-as="category">
+                                    <div
+                                        t-if="any(tag.category_id == category for tag in all_tags)"
+                                        class="mb-3"
+                                    >
+                                        <div
+                                            class="fw-bold mb-2 ps-2"
+                                            t-field="category.name"
+                                        />
+                                        <t
+                                            t-foreach="all_tags.filtered(lambda t: t.category_id == category)"
+                                            t-as="tag"
+                                        >
+                                            <div
+                                                class="list-group-item border-0 ps-0 pb-0"
+                                            >
+                                                <div class="form-check mb-1">
+                                                    <input
+                                                        type="checkbox"
+                                                        name="tags"
+                                                        class="form-check-input"
+                                                        t-attf-id="offcanvas_tag_#{tag.id}"
+                                                        t-att-value="tag.id"
+                                                        t-att-checked="'checked' if tag.id in tags else None"
+                                                    />
+                                                    <label
+                                                        class="form-check-label fw-normal"
+                                                        t-attf-for="offcanvas_tag_#{tag.id}"
+                                                        t-field="tag.name"
+                                                    />
+                                                </div>
+                                            </div>
+                                        </t>
+                                    </div>
+                                </t>
+                                <t
+                                    t-set="uncategorized_tags"
+                                    t-value="all_tags.filtered(lambda t: not t.category_id)"
+                                />
+                                <div t-if="uncategorized_tags">
+                                    <div
+                                        t-if="tag_categories"
+                                        class="fw-bold mb-2 ps-2"
+                                    >Others</div>
+                                    <t t-foreach="uncategorized_tags" t-as="tag">
+                                        <div class="list-group-item border-0 ps-0 pb-0">
+                                            <div class="form-check mb-1">
+                                                <input
+                                                    type="checkbox"
+                                                    name="tags"
+                                                    class="form-check-input"
+                                                    t-attf-id="offcanvas_tag_#{tag.id}"
+                                                    t-att-value="tag.id"
+                                                    t-att-checked="'checked' if tag.id in tags else None"
+                                                />
+                                                <label
+                                                    class="form-check-label fw-normal"
+                                                    t-attf-for="offcanvas_tag_#{tag.id}"
+                                                    t-field="tag.name"
+                                                />
+                                            </div>
+                                        </div>
+                                    </t>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </xpath>
+    </template>
+
+    <template id="product_tags" name="Product Tags" active="True">
+        <div class="o_product_tags d-flex flex-wrap align-items-center gap-2 mb-2 mt-1">
+            <t t-foreach="all_product_tags" t-as="tag">
+                <t t-if="tag.visible_on_ecommerce">
+                    <t t-if="tag.image">
+                        <img
+                            t-att-src="image_data_uri(tag.image or tag.product_tmpl_ids[:1].image_128)"
+                            class="rounded shadow-sm"
+                            style="max-width: 32px; height: auto;"
+                            t-att-alt="tag.name"
+                        />
+                    </t>
+                    <t t-else="">
+                        <span
+                            class="badge rounded-pill position-relative"
+                            t-attf-style="background-color: #{tag.ecommerce_color}; color: #FFFFFF; font-weight: 500; padding: 0.4em 0.8em;"
+                        >
+                            <span t-field="tag.name" />
+                        </span>
+                    </t>
+                </t>
+            </t>
+        </div>
+    </template>
+
+    <template
+        id="product_tags_inject"
+        inherit_id="website_sale.product"
+        name="Product Tags on product page"
+    >
+        <xpath expr="//div[@id='product_option_block']" position="after">
+            <t
+                t-if="is_view_active('website_sale_tag_filter.product_tags')"
+                t-call="website_sale_tag_filter.product_tags"
+            >
+                <t
+                    t-set="all_product_tags"
+                    t-value="product_variant.all_product_tag_ids if product_variant else product.product_tag_ids"
+                />
+            </t>
+        </xpath>
+    </template>
+
+</odoo>

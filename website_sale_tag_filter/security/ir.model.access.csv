@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_product_tag_public,product.tag,product.model_product_tag,base.group_public,1,0,0,0
+access_product_tag_portal,product.tag,product.model_product_tag,base.group_portal,1,0,0,0
+access_product_tag_user,product.tag,product.model_product_tag,base.group_user,1,1,1,1
+access_product_tag_category_public,product.tag.category,model_product_tag_category,base.group_public,1,0,0,0
+access_product_tag_category_portal,product.tag.category,model_product_tag_category,base.group_portal,1,0,0,0
+access_product_tag_category_user,product.tag.category,model_product_tag_category,base.group_user,1,1,1,1
