@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <template
+        id="s_dynamic_snippet_products_template_options_inherit"
+        inherit_id="website_sale.s_dynamic_snippet_products_template_options"
+    >
+        <xpath expr="//we-input[@data-name='product_names_opt']" position="after">
+            <we-checkbox
+                string="Show variants"
+                data-select-data-attribute="true"
+                data-attribute-name="showVariants"
+                data-no-preview="true"
+            />
+        </xpath>
+    </template>
+</odoo>
